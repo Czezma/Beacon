@@ -39,6 +39,16 @@ Beacon is currently in active development (started December 2026).
 
 The goal of Beacon is to build practical experience with C++ network programming, socket APIs, and precision timing while creating a useful diagnostic tool for documenting real-world ISP connection issues.
 
+## Design Decisions
+
+I used TCP `connect()` instead of ICMP to avoid router ICMP deprioritization and rate-limits. The design choice idea clicked from Network+ while running 24hr diagnostic data to show my ISP. The main tradeoff is attempting to probe intermediate ISP hops may fail due to `HTTP 80` and `HTTPS 443` being closed to the public/customers. 
+
+For jitter calculation, I chose mean consecutive difference instead of RFC 3550 because RFC 3550's 1/16 smoothing factor under-reports jitter on short 20-probe bursts, while mean consecutive difference compares the RTT of the previous and current packet. 
+
+Non-blocking timeout set to `1000 ms` to avoid Windows' ~21s blocking stall and cuts off right before Windows' ~1s TCP `SYN` retry masks single-packet loss.
+
+Used HTTP port `80` for the local gateway vs HTTPS port `443` for WAN endpoints since consumer routers rarely bind HTTPS on private LAN IPs.
+
 ## Build & Run
 
 Compile with `g++` (MinGW on Windows, C++17 or newer):
