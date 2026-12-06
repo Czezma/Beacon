@@ -1,7 +1,7 @@
 #include "prober.h"
 #include <iostream> 
 #include <chrono> // Track RTT/latency in ms.
-#include <thread> 
+#include <thread> // Let's tcpBurst rest to avoid rate-limits. 
 #include <winsock2.h>  // Provides Windows Sockets API.
 #include <ws2tcpip.h> // TCP/IP helper functions.
 #include <vector> // To hold targets and RTT samples.
@@ -9,7 +9,7 @@
 /* TCPPING: Opens a TCP socket using the provided target 
    IP and port, attempts to ping the target, and returns 
    Round-Trip Time (RTT) in millisecond format. */
-double tcpPing(const std::string& ip, int port) {
+double tcpPing(const std::string& ip, unsigned short port) {
 
     /* SOCKET FUNCTION */
     // AF_INET: IPv4.
@@ -52,7 +52,7 @@ double tcpPing(const std::string& ip, int port) {
         // Close the TCP socket.
         closesocket(sock);
 
-        // Returnf fail state.
+        // Return fail state.
         return -1.0;
     }
 
@@ -101,10 +101,10 @@ std::vector<double> tcpBurst(const Target& target, int pingCount) {
 
         if (index < pingCount - 1) {
 
-        // Rest for 250ms to prevent SYN rate-limits.
-        // Avoid waiting for very first ping and after 
-        // the very last one.
-        std::this_thread::sleep_for(std::chrono::milliseconds(250));
+            // Rest for 250ms to prevent SYN rate-limits.
+            // Avoid waiting for very first ping and after 
+            // the very last one.
+            std::this_thread::sleep_for(std::chrono::milliseconds(250));
         }
         
         // Put the results in the vector.
@@ -115,8 +115,9 @@ std::vector<double> tcpBurst(const Target& target, int pingCount) {
     return tcpPingStats;
 }
 
-/* INITNETWORK: Open and start up the Windows Socket for TCP connections. */
-void initNetwork() {
+/* INITNETWORK: Open and start up the Windows Socket 
+   for TCP connections. True if successful, false if not. */
+bool initNetwork() {
 
     // Struct for Windows
     // to store all details
@@ -130,10 +131,12 @@ void initNetwork() {
     // If the startup fails,
     if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) {
         
-        // Display err and exit early.
-        std::cerr << "Failed to start up the Windows Socket. Please try running the program again.\n";
-        return;
+        // Exit early.
+        return false;
     }
+
+    // Startup successful.
+    return true;
 }
 
 
