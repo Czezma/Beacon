@@ -9,7 +9,7 @@ This project grew out of troubleshooting intermittent evening packet loss and ji
 - [x] TCP handshake RTT probing (IPv4)
 - [x] High-resolution timing with `std::chrono::steady_clock`
 - [x] Reusable terminal formatting utilities (`std::ostream`-based)
-- [ ] Multi-probe bursts (min, avg, max, packet loss %, and jitter)
+- [x] Multi-probe bursts (min, avg, max, packet loss %, and mean ping-to-ping jitter)
 - [ ] Non-blocking sockets with configurable per-probe timeouts
 - [ ] Scheduled long-term monitoring loop
 - [ ] CSV logging for raw probe history
@@ -18,7 +18,11 @@ This project grew out of troubleshooting intermittent evening packet loss and ji
 
 ## Architecture
 
-- `main.cpp` - Initializes Winsock, runs TCP probes (`tcpPing`) against target IPv4 endpoints (`1.1.1.1:443`, `8.8.8.8:443`, and `192.168.1.1:80`), and prints formatted RTT results.
+Data Flow: `prober` -> `stats` -> `main` (formatted output)
+
+- `main.cpp` - Initializes networking, runs multi-ping bursts against configured IPv4 targets (`1.1.1.1:443`, `8.8.8.8:443`, and `192.168.1.1:80`), and prints per-target summaries.
+- `prober.h` / `prober.cpp` - Encapsulates Winsock2 lifecycle (`initNetwork`, `cleanUpNetwork`), the `Target` struct, single-shot TCP handshake RTT measurement (`tcpPing`), and paced multi-ping bursts (`tcpBurst`).
+- `stats.h` / `stats.cpp` - Filters valid RTT samples and computes `BurstStats` (packet loss %, min, avg, max, and mean consecutive ping-to-ping jitter) with edge-case handling for unreachable targets.
 - `utilities.h` / `utilities.cpp` - Reusable CLI formatting helpers (`printBar`, `centerText`) accepting any `std::ostream` to support both terminal output and future `.txt` report export.
 
 ## Technologies
@@ -41,3 +45,16 @@ Compile with `g++` (MinGW on Windows, C++17 or newer):
 
 ```powershell
 g++ -std=c++17 -Wall -Wextra *.cpp -lws2_32 -o beacon.exe
+```
+
+To build a standalone executable that runs on Windows machines without MSYS2/MinGW installed:
+
+```powershell
+g++ -std=c++17 -O2 -static *.cpp -lws2_32 -o beacon.exe
+```
+
+Run the program:
+
+```powershell
+.\beacon.exe
+```
