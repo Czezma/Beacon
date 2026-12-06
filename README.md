@@ -10,7 +10,7 @@ This project grew out of troubleshooting intermittent evening packet loss and ji
 - [x] High-resolution timing with `std::chrono::steady_clock`
 - [x] Reusable terminal formatting utilities (`std::ostream`-based)
 - [x] Multi-probe bursts (min, avg, max, packet loss %, and mean ping-to-ping jitter)
-- [ ] Non-blocking sockets with configurable per-probe timeouts
+- [x] Non-blocking sockets with configurable per-probe timeouts
 - [ ] Scheduled long-term monitoring loop
 - [ ] CSV logging for raw probe history
 - [ ] Automated summary report generation (including time-of-day comparisons)
