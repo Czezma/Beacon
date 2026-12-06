@@ -19,11 +19,11 @@ struct Target {
 /* TCPPING (function prototype): Opens a TCP socket using the provided target 
    IP and port, attempts to ping the target, and returns 
    Round-Trip Time (RTT) in millisecond format. */
-double tcpPing(const std::string& ip, unsigned short port);
+double tcpPing(const std::string& ip, unsigned short port, int timeoutMs = 1000);
 
 /* TCPBURST (function prototype): Pings a target IP, and returns
    the millisecond TCP RTT info. */
-std::vector<double> tcpBurst(const Target& target, int pingCount);
+std::vector<double> tcpBurst(const Target& target, int pingCount, int timeoutMs = 1000);
 
 /* INITNETWORK (function prototype): Open and start up the Windows Socket 
    for TCP connections. True if successful, false if not. */

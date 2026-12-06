@@ -36,7 +36,7 @@ int main(int argc, char* argv[]) {
 
         // NOTE: localGateway Uses HTTP here because consumer gateways (like mine)
         // rarely bind HTTPS due to avoid self-signed cert issues on private IPs. 
-        {"LocalGateway", LOCAL_GATEWAY_IP, 80}
+        {"LocalGateway", LOCAL_GATEWAY_IP, 80},
     };
     
     // Display ping results title.
@@ -53,7 +53,9 @@ int main(int argc, char* argv[]) {
     // Loop through the target IPs and send TCP bursts.
     for (const Target& target : targets) {
 
-        results = tcpBurst(target, 20);
+        // Collect results from 20 pings at the target
+        // IP, and 1000 ms timeout between each ping.
+        results = tcpBurst(target, 20, 1000);
 
         std::cout << std::endl;
         printBar(25);
