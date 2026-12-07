@@ -72,12 +72,13 @@ Logged one row per target per burst in a tidy CSV format with a shared cycle tim
 Compile with `g++` (MinGW on Windows, C++17 or newer):
 
 ```powershell
-g++ -std=c++17 -Wall -Wextra *.cpp -lws2_32 -o beacon.exe
+g++ -std=c++17 -Wall -Wextra (Get-ChildItem *.cpp) -lws2_32 -o beacon.exe
 ```
+
 To build standalone that runs on Windows without C++ dependencies:
 
 ```powershell
-g++ -std=c++17 -O2 -static *.cpp -lws2_32 -o beacon.exe
+g++ -std=c++17 -O2 -static (Get-ChildItem *.cpp) -lws2_32 -o beacon.exe
 ```
 
 Run the program:
