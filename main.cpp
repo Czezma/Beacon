@@ -7,6 +7,7 @@
 #include <cstdlib> // For EXIT_FAILURE (program failed).
 #include "logger.h"
 #include "prober.h" // For TCP ping/prober function.
+#include "report_generator.h" // To generate final report.
 #include "stats.h" // For pkt loss, jitter, min/max/avg ms.
 #include "utilities.h" // Helpful formatting functions.
 
@@ -17,8 +18,45 @@ const char GOOGLE_IP[8] = "8.8.8.8";
 // LAN target IP (default/generic IPv4 home network gateway).
 const char LOCAL_GATEWAY_IP[12] = "192.168.1.1";
 
-int main(int argc, char* argv[]) {
+int main() {
 
+    // Display startup menu banner.
+    printBar(60);
+    centerText("BEACON - TCP NETWORK MONITOR", 60, std::cout);
+    printBar(60);
+    std::cout << "1. Start Live TCP Monitoring\n";
+    std::cout << "2. Generate Summary Report from Existing .CSV\n";
+    std::cout << "3. Exit\n";
+    printBar(60);
+
+    // Get a valid menu choice (1-3).
+    int menuChoice = 0;
+
+    while (menuChoice < 1 || menuChoice > 3) {
+
+        menuChoice = getIntegerInput("Select an option (1-3): ");
+
+        if (menuChoice < 1 || menuChoice > 3) {
+
+            std::cout << "Please enter 1, 2, or 3.\n";
+        }
+    }
+
+    // Option 3: Exit early.
+    if (menuChoice == 3) {
+
+        return 0;
+    }
+
+    // Option 2: Analyze an existing CSV file without opening sockets.
+    if (menuChoice == 2) {
+
+        std::string csvFileName = getStringInput("Please enter the .CSV file name to analyze: ");
+        generateReport(csvFileName);
+        return 0;
+    }
+
+    /* OPTION 1: LIVE TCP MONITORING */
     // Open the Windows Socket.
     // If successful, continue on.
     // If not,
@@ -85,12 +123,6 @@ int main(int argc, char* argv[]) {
             // IP, and 1000 ms timeout between each ping.
             results = tcpBurst(target, 20, 1000);
 
-            std::cout << std::endl;
-            printBar(25);
-            std::cout << target.name << " (" << target.ip << "): \n";
-            printBar(25);
-            std::cout << std::endl;
-
             BurstStats stats = calculateStats(results);
 
             // Log this cycle's burst information to the .csv file.
@@ -103,7 +135,7 @@ int main(int argc, char* argv[]) {
             // If the connection completely dropped, 
             if (stats.minMs < 0 || stats.lossPct == 100.0) {
 
-            std::cout << "Loss: " << std::setw(6) << stats.lossPct << "% | Unreachable\n";
+                std::cout << "Loss: " << std::setw(6) << stats.lossPct << "% | Unreachable\n";
             } else {
             
                 std::cout << "Loss: " << std::setw(6) << stats.lossPct << "% | "
@@ -135,6 +167,9 @@ int main(int argc, char* argv[]) {
 
     // Close the Windows Socket.
     cleanUpNetwork();
+
+    // Generate and export the summary report from the session's .csv file.
+    generateReport(csvFileName);
 
     return 0;
 } // End of main.

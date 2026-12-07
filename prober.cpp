@@ -124,7 +124,7 @@ double tcpPing(const std::string& ip, unsigned short port, int timeoutMs) {
     }
 
     /* FD_SET() */
-    // Declare buckets of sockets (like a vector of SOCKETS of sorts ¯\_(ツ)_/¯))
+    // Declare buckets of sockets (like a vector of SOCKETS of sorts)
     // writeSet: when TCP handshake succeeds.
     // exceptSet: when the connection actively fails (e.g. TCP RST).
     // timeVal: max time for select() to wait, struct.
